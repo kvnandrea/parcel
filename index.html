@@ -490,7 +490,9 @@ li.dim .mn.tk,li.dim .rs{filter:grayscale(1)}li.dim .mn.tk .aw,li.dim .mn.tk .d,
 #login .lgi{font-size:48px;line-height:1}
 #login h2{margin:14px 0 8px;font-size:22px}
 #login p{margin:0 0 20px;color:var(--mu2);font-size:14px;line-height:1.5}
-#login button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+#login input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+#login input:focus{outline:2px solid var(--ac);outline-offset:-1px}
+#login button{width:100%;background:var(--ac);color:#fff;border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
 #login button:hover{background:var(--ach)}#login button:disabled{opacity:.6}
 #login button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .lou{display:block;font-size:11px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
@@ -521,7 +523,7 @@ var FIREBASE_CONFIG={
   appId:"1:691103898583:web:b2ade2c008e7b7f5a10992"
 };
 /* ===== Penyimpanan: cache memori + localStorage + Firestore (koleksi "ws", bersama). Pengaturan tampilan tetap di perangkat ===== */
-var CACHE={},DIRTY={},VER={},CT={},CN={},LT={},SK={},CQ=Promise.resolve(),CLAB="Menyambungkan…",CSZ=100000,RPEND=false,COL=null,UNSUB=null,USER="";
+var LMSG="",CACHE={},DIRTY={},VER={},CT={},CN={},LT={},SK={},CQ=Promise.resolve(),CLAB="Menyambungkan…",CSZ=100000,RPEND=false,COL=null,UNSUB=null,USER="";
 var UIK={"lay2":1,"tk-tab":1,"ar-tab":1,"tk-gb":1,"ar-gb":1,"pc-gsort":1};
 function isUI(k){return!!UIK[k]}
 function sget(k,d){if(k in CACHE)return CACHE[k]==null?d:CACHE[k];try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
@@ -542,16 +544,28 @@ function join(R,k){var n=R.M[k].n||0,s="";for(var i=0;i<n;i++){var c=R.C[k+"~"+i
 function apply(R,k,first){var t=R.M[k].t||0;if(!first&&LT[k]===t)return 0;var s=join(R,k);if(s==null)return 0;CN[k]=R.M[k].n||0;LT[k]=t;
   if(DIRTY[k])return 0;if((k in CACHE)&&JSON.stringify(CACHE[k])===s)return 0;try{CACHE[k]=JSON.parse(s);try{localStorage.setItem(k,s)}catch(e){}return 1}catch(e){return 0}}
 function localKeys(){var a=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&!isUI(k)&&k.indexOf("firebase")<0)a.push(k)}}catch(e){}return a}
+var UDOM="@workspace-parcel.firebaseapp.com";
+function uname(e){e=e||"";return e.slice(-UDOM.length)===UDOM?e.slice(0,-UDOM.length):e}
 function showLogin(on,msg){var L=$("#login");if(!L){L=document.createElement("div");L.id="login";
-    L.innerHTML='<div class="lg"><div class="lgi">📦</div><h2>Workspace Parcel Care</h2><p id="lgm"></p><button id="lgb">Masuk dengan Google</button></div>';
-    document.body.appendChild(L);$("#lgb").onclick=function(){var b=this;b.disabled=true;firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){$("#lgm").textContent="Gagal masuk: "+(e.code||e.message)}).then(function(){b.disabled=false})}}
-  L.hidden=!on;$("#lgm").textContent=msg||"Masuk dengan akun Google yang sudah didaftarkan untuk melihat dan mengedit data tim."}
+    L.innerHTML='<form class="lg" id="lgf"><div class="lgi">📦</div><h2>Workspace Parcel Care</h2><p id="lgm"></p>'+
+      '<input id="lgu" autocomplete="username" placeholder="Username" aria-label="Username" required>'+
+      '<input id="lgp" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>'+
+      '<button id="lgb" type="submit">Masuk</button></form>';
+    document.body.appendChild(L);
+    $("#lgf").onsubmit=function(ev){ev.preventDefault();var b=$("#lgb"),u=$("#lgu").value.trim().toLowerCase(),pw=$("#lgp").value;if(!u||!pw)return;
+      var em=u.indexOf("@")>-1?u:u+UDOM;b.disabled=true;$("#lgm").textContent="Memeriksa…";
+      firebase.auth().signInWithEmailAndPassword(em,pw).then(function(){$("#lgp").value=""}).catch(function(e){var c=e.code||e.message;
+        $("#lgm").textContent=/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?"Username atau password salah.":
+          c==="auth/too-many-requests"?"Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.":
+          c==="auth/operation-not-allowed"?"Aktifkan Email/Password di Firebase → Authentication → Sign-in method.":
+          c==="auth/unauthorized-domain"?"Tambahkan "+location.hostname+" di Firebase → Authentication → Settings → Authorized domains.":"Gagal masuk ("+c+")."}).then(function(){b.disabled=false})}}
+  L.hidden=!on;$("#lgm").textContent=msg||"Masuk dengan username dan password dari admin."}
 function cloudInit(){if(!window.firebase||!FIREBASE_CONFIG.apiKey){cstat("Mode lokal — Firebase belum diatur");return}
   try{firebase.initializeApp(FIREBASE_CONFIG)}catch(e){cstat("Konfigurasi Firebase tidak valid");return}
   var db=firebase.firestore();
   firebase.auth().onAuthStateChanged(function(u){if(UNSUB){UNSUB();UNSUB=null}COL=null;SK={};LT={};CN={};
-    if(!u){USER="";showLogin(true);cstat("Belum masuk");route();return}
-    USER=u.email||"";showLogin(false);cstat("Memuat dari cloud…");route();
+    if(!u){USER="";showLogin(true,LMSG);LMSG="";cstat("Belum masuk");route();return}
+    USER=uname(u.email);showLogin(false);cstat("Memuat dari cloud…");route();
     var col=db.collection("ws"),first=true,tm=setTimeout(function(){if(first)cstat("Cloud lambat — sementara mode lokal")},10000);
     UNSUB=col.onSnapshot({includeMetadataChanges:true},function(q){if(q.metadata.fromCache||q.metadata.hasPendingWrites)return;clearTimeout(tm);
       var R=asm(q),ch=0,f=first;COL=col;
@@ -559,7 +573,7 @@ function cloudInit(){if(!window.firebase||!FIREBASE_CONFIG.apiKey){cstat("Mode l
       if(f){first=false;localKeys().forEach(function(k){if(!SK[k]&&!(k in CACHE)){try{CACHE[k]=JSON.parse(localStorage.getItem(k));DIRTY[k]=1}catch(e){}}});
         var d=Object.keys(DIRTY);d.forEach(cpush);if(!d.length)cstat("Tersinkron ☁")}
       if(ch)rerender()},
-    function(e){clearTimeout(tm);if(e.code==="permission-denied"){showLogin(true,"Email "+USER+" belum didaftarkan. Minta admin menambahkannya, lalu masuk lagi.");firebase.auth().signOut()}else cstat("Cloud tidak tersedia — mode lokal")})})}
+    function(e){clearTimeout(tm);if(e.code==="permission-denied"){LMSG="Akun "+USER+" belum diberi akses. Admin perlu menambahkannya di Firestore → Rules, lalu Publish.";firebase.auth().signOut()}else{LMSG="";cstat("Cloud tidak tersedia — mode lokal ("+(e.code||"error")+")")}})})}
 function logout(){if(!window.confirm("Keluar dari "+USER+"? Data di perangkat ini akan dibersihkan."))return;
   localKeys().forEach(function(k){try{localStorage.removeItem(k)}catch(e){}delete CACHE[k]});DIRTY={};firebase.auth().signOut()}
 var LAY=sget("lay2",0);
