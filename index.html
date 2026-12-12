@@ -791,7 +791,7 @@ function mountParcel(root){
   (function(){var k=$("#kcs",root),dots=$("#kd",root).children;k.addEventListener("scroll",function(){var i=Math.round(k.scrollLeft/(k.clientWidth||1));[].forEach.call(dots,function(x,j){x.className=j===i?"on":""});kfit()},{passive:true})})();
   function mepet(h){var now=Date.now();return items.filter(function(i){var c=cat(i,now);return(c==="a"||(h===6&&c==="y"))&&(!ui.dp||i.dp===ui.dp)}).sort(function(a,b){return(a.dp||"").localeCompare(b.dp||"",undefined,{numeric:true})||a.due-b.due})}
   function fLong(l){var now=Date.now();return{t:l.map(function(i){return i.awb+" || "+(i.dp||"-")+" || "+full(i.due)+" || "+left(i.due-now)}).join("\n"),n:l.length}}
-  function fShare(l){return{t:l.map(function(i){return[i.awb,i.dp||"-",i.due!=null?full(i.due):"-",i.due!=null||i.t0!=null?full(start(i)):"-"].join(" || ")}).join("\n"),n:l.length}}
+  function fShare(l){return{t:l.map(function(i){return[i.awb,i.dp||"-",i.due!=null?left(i.due-Date.now()):"-"].join(" || ")}).join("\n"),n:l.length}}
   function semua(){var now=Date.now();return items.filter(function(i){return cat(i,now)!=="d"&&(!ui.dp||i.dp===ui.dp)}).sort(function(a,b){return(a.dp||"").localeCompare(b.dp||"",undefined,{numeric:true})||(a.due==null)-(b.due==null)||a.due-b.due})}
   function fAwb(l){return{t:l.map(function(i){return i.awb}).join("\n"),n:l.length}}
   root.onclick=function(e){if(B.on(e))return;
@@ -807,13 +807,13 @@ function mountParcel(root){
       {t:"Salin <2 jam",s:"AWB, DP, Batas TTD, Sisa waktu",f:function(){return fLong(mepet(2))}},
       {t:"Salin AWB <2 jam",s:"AWB saja",f:function(){return fAwb(mepet(2))}},
       {t:"Salin AWB <6 jam",s:"AWB saja",f:function(){return fAwb(mepet(6))}},
-      {t:"Salin semua untuk grup",s:"AWB || DP || Batas TTD || Register",f:function(){return fShare(semua())}}],
+      {t:"Salin semua untuk grup",s:"AWB || DP || Sisa waktu",f:function(){return fShare(semua())}}],
       function(n){cgb.innerHTML=n?IOK:"Kosong";setTimeout(function(){cgb.innerHTML=ICP},1500)});return}
     var hh=e.target.closest(".hd[data-hc]");if(hh&&!e.target.closest("button,.ck")){ui.fold[hh.dataset.hc]=!ui.fold[hh.dataset.hc];foldSet(root,ui.fold);foldUI(root,fkeys(),ui.fold);return}
     var b=e.target.closest("button[data-a]");if(!b)return;var id=b.dataset.id,a=b.dataset.a;if(a==="sortg"){var cc=b.dataset.c;ui.gs[cc]=ui.gs[cc]==="dp"?"":"dp";sset("pc-gsort",ui.gs);draw();return}if(a==="fold"){ui.fold[b.dataset.c]=!ui.fold[b.dataset.c];foldSet(root,ui.fold);foldUI(root,fkeys(),ui.fold);return}
     if(a==="stat"){if(ui.pick===id)closePop();else openPop(b,id);return}
     if(a==="open"){if(ui.open[id])dtClose(root,id,function(){ui.open[id]=false;draw()});else{ui.open[id]=true;draw();dtOpen(root,id)}return}
-    else if(a==="copyg"){var c=b.dataset.c,gl=ui.shown[c]||[];copyMenu(b,[{t:"Salin AWB saja",f:function(){return fAwb(gl)}},{t:"Salin untuk grup",s:"AWB || DP || Batas TTD || Register",f:function(){return fShare(gl)}}],function(n){ui.cg=c;draw();setTimeout(function(){ui.cg=null;draw()},1500)});return}
+    else if(a==="copyg"){var c=b.dataset.c,gl=ui.shown[c]||[];copyMenu(b,[{t:"Salin AWB saja",f:function(){return fAwb(gl)}},{t:"Salin untuk grup",s:"AWB || DP || Sisa waktu",f:function(){return fShare(gl)}}],function(n){ui.cg=c;draw();setTimeout(function(){ui.cg=null;draw()},1500)});return}
     else if(a==="copy"){copyText(id);ui.cp=id;setTimeout(function(){ui.cp=null;draw()},1500);draw();return}
     else if(a==="del"){if(ui.pend===id){items=items.filter(function(i){return i.awb!==id});ui.pend=null}else{ui.pend=id;draw();setTimeout(function(){ui.pend=null;draw()},3000);return}}
     else items.forEach(function(i){if(i.awb!==id)return;
