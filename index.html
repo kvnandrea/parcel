@@ -1527,9 +1527,10 @@ pasang();
     box.querySelector("b").textContent=l.length+" parcel belum TTD, sisa ≤30 menit";
     box.querySelector("div").textContent="";
     l.forEach(function(i){var d=document.createElement("div");d.textContent=i.awb+" · "+(i.dp||"-")+" · "+Math.ceil((i.due-now)/6e4)+" menit";box.querySelector("div").appendChild(d)});
+    box.querySelector("b").textContent+=ac&&ac.state==="running"?"":" (klik layar untuk suara)";
     if(n++%3===0)beep();
   }
-  setInterval(cek,1000);
+  try{new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},1000)"],{type:"text/javascript"}))).onmessage=cek}catch(e){setInterval(cek,1000)}
 })();
 </script>
 </body>
