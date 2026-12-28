@@ -1519,15 +1519,18 @@ pasang();
   function bunyi(){if(au.paused){var p=au.play();if(p)p.then(function(){siap=true}).catch(function(){siap=false})}}
   function diam(){au.pause();au.currentTime=0}
   /* klik pertama di mana saja membuka izin suara */
-  document.addEventListener("click",function(){if(siap||box)return;au.muted=true;au.play().then(function(){siap=true;au.pause();au.muted=false}).catch(function(){au.muted=false})},true);
+  document.addEventListener("click",function(e){if(siap||box||e.target===btn)return;au.muted=true;au.play().then(function(){siap=true;au.pause();au.muted=false}).catch(function(){au.muted=false})},true);
   function notif(){return window.Notification?Notification.permission:"none"}
   function tombol(){
-    if(siap&&notif()!=="default"){if(btn){btn.remove();btn=null}return}
     if(btn)return;
-    btn=document.createElement("button");btn.textContent="Aktifkan alarm";
-    btn.style.cssText="position:fixed;z-index:9998;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:10px 14px;border:0;border-radius:99px;background:var(--r);color:var(--bg);font:inherit;font-weight:700;cursor:pointer";
-    btn.onclick=function(){au.muted=false;bunyi();setTimeout(function(){if(!box)diam()},2000);
-      if(notif()==="default")try{Notification.requestPermission()}catch(e){}};
+    btn=document.createElement("button");btn.textContent="🔔 Tes suara";
+    btn.style.cssText="position:fixed;z-index:9998;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:220px;padding:10px 14px;border:1px solid var(--r);border-radius:14px;background:var(--bg);color:var(--tx);font:inherit;font-weight:700;cursor:pointer";
+    btn.onclick=function(){
+      if(notif()==="default")try{Notification.requestPermission()}catch(e){}
+      au.muted=false;au.volume=1;au.currentTime=0;btn.textContent="Memutar…";
+      au.play().then(function(){siap=true;btn.textContent="Suara diputar. Kedengaran?";
+        setTimeout(function(){if(!box)diam();btn.textContent="🔔 Tes suara"},3000)})
+      .catch(function(e){siap=false;btn.textContent="Gagal: "+e.name})};
     document.body.appendChild(btn)}
   function kabari(j){
     if(notif()!=="granted")return;
