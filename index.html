@@ -1000,13 +1000,16 @@ function mountParcel(root){
     function day(d){return R[d]||(R[d]={late:[],masalah:[],retur:[],ttd:[]})}
     function has(d,a){return HC.some(function(k){return day(d)[k].indexOf(a)>-1})}
     function put(d,k,a){if(d===cur||!has(d,a)){var l=day(d)[k];l.push(a);l.sort()}}
+    /* sekali saja: buang Late lama yang dulu dihitung dari batas waktu */
+    if(!sget(HK+"-v2",0)){Object.keys(R).forEach(function(d){R[d].late=[]});sset(HK+"-v2",1)}
     day(cur);
     items.forEach(function(i){
-      var a=i.awb,k=i.st==="ttd"||i.st==="retur"||i.st==="masalah"?i.st:"",t=i.stAt!=null?i.stAt:i.added;
-      if(k||!i.done)HC.forEach(function(c){var l=day(cur)[c],x=l.indexOf(a);if(x>-1)l.splice(x,1)});
-      if(k&&t!=null){put(pkey(t),k,a);if(i.due!=null&&t>i.due&&pkey(i.due)<pkey(t))put(pkey(i.due),"late",a)}
-      else if(!k&&!i.done){var at=i.st==="late"?Math.min(t||now,i.due!=null?i.due:now):i.due;
-        if(at!=null&&at<=now){put(pkey(at),"late",a);if(pkey(at)!==cur)put(cur,"late",a)}}
+      /* acuan hanya status, dicatat di hari status itu diberikan */
+      var a=i.awb,k=HC.indexOf(i.st)>-1?i.st:"",t=i.stAt!=null?i.stAt:i.added;
+      if(!k){HC.forEach(function(c){var l=day(cur)[c],x=l.indexOf(a);if(x>-1)l.splice(x,1)});return}
+      if(t==null)return;
+      var d=pkey(t);HC.forEach(function(c){var l=day(d)[c],x=l.indexOf(a);if(c!==k&&x>-1)l.splice(x,1)});
+      if(day(d)[k].indexOf(a)<0){day(d)[k].push(a);day(d)[k].sort()}
     });
     Object.keys(R).forEach(function(d){if(d<shift(cur,-90))delete R[d]});
     if(JSON.stringify(R)!==old)sset(HK,R);
@@ -1504,15 +1507,29 @@ pasang();
 </script>
 <script>
 (function(){
-  var ACK="pc-alarm-ack",ack={},box=null,ac=null,last="",n=0;
+  var ACK="pc-alarm-ack",ack={},box=null,ac=null,last="",n=0,btn=null,title=null;
   try{ack=JSON.parse(localStorage.getItem(ACK))||{}}catch(e){}
-  function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume()}catch(e){}
-    if(window.Notification&&Notification.permission==="default")try{Notification.requestPermission()}catch(e){}}
+  function unlock(){
+    try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=30;g.gain.value=.002;o.connect(g);g.connect(ac.destination);o.start()}
+      if(ac.state!=="running")ac.resume()}catch(e){}}
   document.addEventListener("click",unlock,true);
+  function notif(){return window.Notification?Notification.permission:"none"}
+  function tombol(){
+    if(ac&&ac.state==="running"&&notif()!=="default"){if(btn){btn.remove();btn=null}return}
+    if(btn)return;
+    btn=document.createElement("button");btn.textContent="Aktifkan alarm";
+    btn.style.cssText="position:fixed;z-index:9998;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:10px 14px;border:0;border-radius:99px;background:var(--r);color:var(--bg);font:inherit;font-weight:700;cursor:pointer";
+    btn.onclick=function(){unlock();setTimeout(beep,200);
+      if(notif()==="default")try{Notification.requestPermission()}catch(e){}};
+    document.body.appendChild(btn)}
+  function kabari(j){
+    if(notif()!=="granted")return;
+    try{var x=new Notification(j+" parcel belum TTD",{body:"Sisa waktu 30 menit atau kurang",tag:"pc-alarm",renotify:true,requireInteraction:true});x.onclick=function(){window.focus();x.close()}}catch(e){}}
   function beep(){if(!ac||ac.state!=="running")return;[0,.25,.5].forEach(function(d){var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.type="square";o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.15)})}
   function key(i){return i.awb+"|"+i.due}
-  function close(){if(box){box.remove();box=null}last=""}
+  function close(){if(box){box.remove();box=null}last="";if(title!==null){document.title=title;title=null}}
   function cek(){
+    tombol();
     var now=Date.now(),l=(sget("parcel-care-v1",[])||[]).filter(function(i){var s=i.due-now;return i.due!=null&&!i.done&&i.st!=="ttd"&&i.st!=="retur"&&s>0&&s<=18e5&&!ack[key(i)]}).sort(function(a,b){return a.due-b.due});
     if(!l.length){close();return}
     if(!box){box=document.createElement("div");box.setAttribute("role","alertdialog");box.setAttribute("aria-label","Alarm parcel belum TTD");
@@ -1522,12 +1539,15 @@ pasang();
     if(sig!==last){
       box.innerHTML='<b style="color:var(--r)"></b><div style="max-height:40vh;overflow:auto;margin:8px 0;font-size:14px"></div><button style="width:100%;min-height:40px;border:0;border-radius:8px;background:var(--r);color:var(--bg);font:inherit;font-weight:700;cursor:pointer">Matikan alarm</button>';
       box.querySelector("button").onclick=function(){l.forEach(function(i){ack[key(i)]=1});try{localStorage.setItem(ACK,JSON.stringify(ack))}catch(e){}close()};
-      if(window.Notification&&Notification.permission==="granted")try{new Notification(l.length+" parcel belum TTD",{body:"Sisa waktu 30 menit atau kurang",tag:"pc-alarm"})}catch(e){}
+      n=0;
       last=sig}
     box.querySelector("b").textContent=l.length+" parcel belum TTD, sisa ≤30 menit";
     box.querySelector("div").textContent="";
     l.forEach(function(i){var d=document.createElement("div");d.textContent=i.awb+" · "+(i.dp||"-")+" · "+Math.ceil((i.due-now)/6e4)+" menit";box.querySelector("div").appendChild(d)});
     box.querySelector("b").textContent+=ac&&ac.state==="running"?"":" (klik layar untuk suara)";
+    if(title===null)title=document.title;
+    document.title=n%2?title:"⚠ "+l.length+" PARCEL BELUM TTD";
+    if(n%30===0)kabari(l.length);
     if(n++%3===0)beep();
   }
   try{new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},1000)"],{type:"text/javascript"}))).onmessage=cek}catch(e){setInterval(cek,1000)}
