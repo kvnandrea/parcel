@@ -522,6 +522,7 @@ li.dim .mn.tk,li.dim .rs{filter:grayscale(1)}li.dim .mn.tk .aw,li.dim .mn.tk .d,
 .hrs rect{cursor:pointer}
 .hrs path.late{stroke:var(--pu)}.hrs path.masalah{stroke:var(--r)}.hrs path.retur{stroke:var(--a)}.hrs path.ttd{stroke:var(--s)}
 .hrs circle.late{fill:var(--pu)}.hrs circle.masalah{fill:var(--r)}.hrs circle.retur{fill:var(--a)}.hrs circle.ttd{fill:var(--s)}
+.hrf{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:-12px 0 20px}.hrf button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;padding:4px 0;border:0;background:none;color:var(--tx);cursor:pointer}.hrf button.off{opacity:.4}
 .hrk{padding:10px 0}
 .hrk summary{cursor:pointer;display:flex;gap:8px;align-items:center}
 .hrk small{margin-left:auto;color:var(--mu)}
@@ -621,6 +622,16 @@ i[data-ul]{position:absolute;left:0;top:0;height:2px;background:var(--tx);pointe
 .body.pc .bar #tog::before{content:"+";font-size:24px;font-weight:400;line-height:1}
 .body.pc .bar:has(~.add:not([hidden])) #tog::before{content:"\00d7"}
 }
+.body.pc #tiles.tiles{display:block;width:100%;max-width:none;margin:0 0 18px;padding:0}
+#tiles .pbar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin-bottom:10px}
+#tiles .pbar i{min-width:6px;cursor:pointer;background:var(--n)}
+#tiles .pleg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}
+#tiles .pleg button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;padding:6px 0;border:0;border-bottom:2px solid transparent;background:none;color:var(--mu2);cursor:pointer}
+#tiles .pleg button[aria-pressed=true]{color:var(--tx);border-bottom-color:var(--tx)}
+#tiles .pleg b{color:var(--tx);font-weight:600}
+#tiles .pleg i{width:8px;height:8px;border-radius:50%;background:var(--n)}
+#tiles .pbar i.r,#tiles .pleg .r i{background:var(--r)}#tiles .pbar i.a,#tiles .pleg .a i{background:var(--a)}#tiles .pbar i.y,#tiles .pleg .y i{background:var(--y)}#tiles .pbar i.s,#tiles .pleg .s i{background:var(--s)}#tiles .pbar i.d,#tiles .pleg .d i{background:var(--mu)}
+#tiles .off{opacity:.4}
 </style>
 <style>
 .ab .absum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 6px;color:var(--mu2)}.ab .absum b{color:var(--tx)}
@@ -638,9 +649,9 @@ i[data-ul]{position:absolute;left:0;top:0;height:2px;background:var(--tx);pointe
 .ab .ableg{display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 12px;font-size:13px;color:var(--mu2)}
 .ab .abd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);vertical-align:middle;box-sizing:border-box}
 .ab .abd.nil{background:none;border:1px solid var(--mu);opacity:.5}
-.ab .abx{overflow-x:auto}.ab table{border-collapse:collapse;font-size:13px}.ab th,.ab td{padding:4px 2px;text-align:center;min-width:24px}.ab th{font-weight:400;color:var(--mu2)}
-.ab th.sun{color:var(--r)}.ab th.now{font-weight:700;color:var(--ac)}.ab td.sum{font-weight:700;padding-left:10px}
-.ab tr>th:first-child{position:sticky;left:0;background:var(--bg);color:var(--tx);text-align:left;white-space:nowrap;padding-right:14px}
+.ab .abx{overflow-x:auto}.ab table{width:100%;border-collapse:collapse;font-size:13px}.ab td.sum{width:1%}.ab th,.ab td{padding:4px 1px;text-align:center;min-width:18px}.ab th{font-weight:400;color:var(--mu2)}
+.ab th.sun{color:var(--r)}.ab th.now{font-weight:700;color:var(--ac)}.ab td.sum{font-weight:700;padding-left:10px;text-align:right}.ab tr>th:last-child:not(:first-child){text-align:right}
+.ab tr>th:first-child{width:1%;position:sticky;left:0;background:var(--bg);color:var(--tx);text-align:left;white-space:nowrap;padding-right:14px}
 @media (max-width:640px){.ab .abpick{grid-column:1/-1;margin-top:6px}.ab .abpick button{flex:1;min-width:0;min-height:40px}.ab .abr .abn,.ab .abr input[data-ket]{grid-column:1/-1}}
 </style>
 <style>
@@ -975,7 +986,8 @@ function mountParcel(root){
       if(ui.view==="done"?c!=="d":c==="d")return;if(ui.tile&&ui.tile!==c)return;shown[c].push(i)});
     ui.shown=shown;var urgent=items.filter(function(i){var c=cat(i,now);return c==="r"||c==="a"}).length;
     setSub($("#sub",root),!items.length?"Belum ada data":urgent?urgent+" AWB perlu perhatian sekarang: "+cnt.r+" lewat batas, "+cnt.a+" kurang dari 2 jam":"Tidak ada AWB yang mendesak");
-    $("#tiles",root).innerHTML=["r","a","y","s","n","d"].map(function(c){return'<button class="tile '+c+(ui.tile===c?" on":"")+'" data-t="'+c+'"><b>'+cnt[c]+'</b><span>'+CAT[c]+'</span></button>'}).join("");
+    var pk=["r","a","y","s","n","d"].filter(function(c){return cnt[c]||ui.tile===c});
+    $("#tiles",root).innerHTML='<div class="pbar" aria-hidden="true">'+pk.map(function(c){return cnt[c]?'<i class="'+c+(ui.tile&&ui.tile!==c?" off":"")+'" data-t="'+c+'" style="flex:'+cnt[c]+'"></i>':""}).join("")+'</div><div class="pleg">'+pk.map(function(c){return'<button class="'+c+(ui.tile&&ui.tile!==c?" off":"")+'" data-t="'+c+'" aria-pressed="'+(ui.tile===c)+'"><i></i>'+CAT[c]+' <b>'+cnt[c]+'</b></button>'}).join("")+'</div>';
     var sel=$("#dpf",root),opts='<option value="">Semua DP</option>'+Object.keys(dps).sort().map(function(d){return'<option'+(d===ui.dp?" selected":"")+' value="'+esc(d)+'">'+esc(d)+"</option>"}).join("");
     if(sel.dataset.sig!==opts){sel.dataset.sig=opts;sel.innerHTML=opts}
     var dw=$("#dpw",root);dw.className="dpw"+(ui.dp?" on":"");dw.title=ui.dp?"Filter DP: "+ui.dp:"Filter DP";
@@ -990,7 +1002,7 @@ function mountParcel(root){
 
 
   /* Perbandingan harian: 1 hari = jam 20.00 kemarin s/d 20.00 hari ini */
-  var HK="pc-harian",HC=["late","masalah","retur","ttd"],hsel="";
+  var HK="pc-harian",HC=["late","masalah","retur","ttd"],hsel="",hf=[];
   function pkey(t){var d=new Date(t);if(d.getHours()>=20)d.setDate(d.getDate()+1);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
   function shift(key,n){var a=key.split("-"),d=new Date(+a[0],a[1]-1,+a[2]+n,12);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
   function tgl(key){return key.slice(8)+"/"+key.slice(5,7)}
@@ -1019,16 +1031,19 @@ function mountParcel(root){
     for(n=6;n>=0;n--)D.push(shift(cur,-n));
     if(D.indexOf(hsel)<0)hsel=cur;
     D.forEach(function(d){if(R[d])HC.forEach(function(k){mx=Math.max(mx,R[d][k].length)})});
+    var F=HC.filter(function(k){return!hf.length||hf.indexOf(k)>-1});
+    mx=1;D.forEach(function(d){if(R[d])F.forEach(function(k){mx=Math.max(mx,R[d][k].length)})});
     var p=shift(hsel,-1),W=$("#list",root).clientWidth||360,Hh=240,L=18,T=18,B=28,ym=Math.ceil(mx/4)*4;
     function X(i){return L+i*(W-2*L)/6}function Y(v){return T+(Hh-T-B)*(1-v/ym)}
     var h='<div class="hr"><p class="sub">Tiap hari ditutup jam 20.00. Ketuk tanggal untuk lihat rinciannya.</p><svg class="hrs" viewBox="0 0 '+W+" "+Hh+'" role="group" aria-label="Garis tren harian parcel">';
     [0,ym/2,ym].forEach(function(v){h+='<line class="g" x1="0" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="0" y="'+(Y(v)-5)+'">'+v+"</text>"});
     h+='<line class="g" x1="'+X(D.indexOf(hsel))+'" x2="'+X(D.indexOf(hsel))+'" y1="'+T+'" y2="'+(Hh-B)+'" stroke-dasharray="3 3"/>';
-    HC.forEach(function(k){var pts=[],path="",pen=false;
+    F.forEach(function(k){var pts=[],path="",pen=false;
       D.forEach(function(d,i){if(!R[d]){pen=false;return}var v=R[d][k].length;path+=(pen?"L":"M")+X(i)+" "+Y(v);pen=true;pts.push('<circle class="'+k+'" cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(d===hsel?4.5:3)+'"/>')});
       h+='<path class="'+k+'" d="'+path+'"/>'+pts.join("")});
     D.forEach(function(d,i){h+='<text x="'+X(i)+'" y="'+(Hh-8)+'" text-anchor="middle"'+(d===hsel?' font-weight="700"':"")+">"+tgl(d)+'</text><rect data-hd="'+d+'" tabindex="0" role="button" aria-label="'+tgl(d)+'" x="'+(X(i)-(W-2*L)/12)+'" y="0" width="'+(W-2*L)/6+'" height="'+Hh+'" fill="transparent"/>'});
     h+="</svg>";
+    h+='<div class="hrf" role="group" aria-label="Filter grafik, ketuk untuk memilih">'+HC.map(function(k){return'<button data-hf="'+k+'" aria-pressed="'+(hf.indexOf(k)>-1)+'"'+(hf.length&&hf.indexOf(k)<0?' class="off"':"")+'><span class="dot '+k+'"></span>'+STAT[k]+'</button>'}).join("")+'</div>';
     h+='<h3>'+tgl(hsel)+" dibanding "+tgl(p)+"</h3>";
     HC.forEach(function(k){var l=R[hsel]?R[hsel][k]:[],s=R[p]?l.length-R[p][k].length:null;
       h+='<details class="hrk"><summary><span class="dot '+k+'"></span>'+STAT[k]+' <b>'+l.length+'</b><small>'+(s==null?"belum ada data pembanding":s===0?"sama":(s>0?"naik ":"turun ")+Math.abs(s))+'</small></summary>'+
@@ -1048,6 +1063,7 @@ function mountParcel(root){
     var v=e.target.closest("#view button");if(v){ui.view=v.dataset.v;ui.tile="";draw();return}
     if(e.target.id==="tog"){var a=$("#add",root);a.hidden=!a.hidden;e.target.textContent=a.hidden?"Tambah":"Tutup";return}
     if(e.target.id==="save"){var ta=$("#in",root);if(importText(ta.value))ta.value="";return}
+    var fb=e.target.closest("[data-hf]");if(fb){var fk=fb.dataset.hf,fi=hf.indexOf(fk);if(!fk)hf=[];else if(fi>-1)hf.splice(fi,1);else hf.push(fk);if(hf.length===HC.length)hf=[];draw();return}
     var hd=e.target.closest("[data-hd]");if(hd){hsel=hd.dataset.hd;draw();return}
     var hk=e.target.closest("[data-hk]");if(hk){var rd=sget(HK,{})[hsel];if(rd){copyText(rd[hk.dataset.hk].join("\n"));hk.textContent="Tersalin"}return}
     var cgb=e.target.closest("#cg");if(cgb){copyMenu(cgb,[
