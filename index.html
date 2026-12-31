@@ -672,7 +672,8 @@ body{display:block}
 #side .nav{border-radius:999px;padding:8px 14px}
 #side>.lbl,#side>.soft,#side>div:empty{display:none}
 #side #tm{font-size:0;padding:8px 12px}#side #tm .ico{font-size:15px;margin:0}
-#side #lo{display:none;position:absolute;left:0;top:calc(100% + 8px);background:var(--side);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 28px #0003}
+#side .ws{order:9;padding:0 6px}#side .ws .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;margin:0}#side .ws.tamu{display:none}
+#side #lo{display:none;position:absolute;left:auto;right:0;top:calc(100% + 8px);background:var(--side);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 28px #0003}
 #side.acc #lo{display:flex}
 #main{height:100%;padding-top:64px}
 #tb{position:fixed;top:auto;right:12px;bottom:10px;z-index:3;height:auto;padding:0;border:0;background:none;font-size:0;pointer-events:none}
@@ -834,7 +835,7 @@ function pasangTema(){
 function route(){
   var id=location.hash.slice(1),m=MODULES.filter(function(x){return x.id===id})[0]||MODULES[0];
   if(cleanup){cleanup();cleanup=null}
-  var s='<div class="ws"><span class="av">W</span>Workspace<span class="cv">⌄</span></div><div class="lbl">Menu</div>';
+  var s='<div class="ws'+(USER?'" title="Akun '+esc(USER):' tamu')+'"><span class="av">'+esc(String(USER||"").charAt(0).toUpperCase())+'</span></div><div class="lbl">Menu</div>';
   MODULES.forEach(function(x){s+='<a class="nav'+(x===m?" on":"")+'" href="#'+x.id+'" >'+'<span class="ni">'+x.icon+'</span>'+esc(x.name)+"</a>"});
   s+='<div class="lbl">Segera</div><div class="nav soft"><span class="ni">＋</span>Menu berikutnya…</div>';s+='<div class="lbl">Tampilan</div><button class="nav" id="tm"></button>';if(USER)s+='<div class="lbl">Akun</div><button class="nav" id="lo"><span class="ni">🚪</span>Keluar<small class="lou">'+esc(USER)+'</small></button>';
   $("#side").innerHTML=s;$("#tb").innerHTML='<span>Workspace</span> / <b><i class="ei">'+m.icon+" </i>"+esc(m.name)+'</b><span class="r">'+esc(CLAB)+'</span>';pasangTema();if($("#lo"))$("#lo").onclick=logout;
