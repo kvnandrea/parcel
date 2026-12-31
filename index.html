@@ -38,7 +38,7 @@ button{cursor:pointer;background:none;border:0}
 .lbl{font-size:12px;color:var(--mu);padding:14px 8px 4px;font-weight:500}
 .nav{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:3px 8px;min-height:28px;border-radius:6px;color:var(--mu2);font-weight:500;text-decoration:none}
 .nav:hover{background:var(--hv)}.nav.on{background:var(--hv);color:var(--tx)}
-.nav .ni{width:20px;text-align:center;font-size:16px}.nav kbd{margin-left:auto;font:11px ui-sans-serif,system-ui;color:var(--mu)}
+.nav .ni{width:20px;text-align:center;font-size:16px}
 .nav.soft{color:var(--mu)}
 #main{flex:1;min-width:0;overflow:auto}
 #tb{position:sticky;top:0;z-index:3;height:44px;display:flex;align-items:center;gap:6px;padding:0 14px;background:var(--bg);color:var(--mu2);font-size:13px}
@@ -661,6 +661,33 @@ body:has(.selbar:not([hidden])) #bnav,body:has(textarea:focus,input:is([type=tex
 #main .body.pc:not(.ab) .grp .hd .btn svg{width:15px;height:15px}
 }
 </style>
+<style>
+.mqt{animation:none}
+/* Desktop: menu melayang di atas */
+@media (min-width:761px){
+body{display:block}
+#side{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9;display:flex;flex-direction:row;align-items:center;gap:4px;width:max-content;height:auto;padding:6px;border:1px solid var(--bd);border-radius:999px;background:var(--side);box-shadow:0 8px 28px #0003;overflow:visible;white-space:nowrap}
+#side>*{margin:0;width:auto;flex:none}
+#side .ws{padding:0 8px;cursor:pointer}
+#side .nav{border-radius:999px;padding:8px 14px}
+#side>.lbl,#side>.soft,#side>div:empty{display:none}
+#side #tm{font-size:0;padding:8px 12px}#side #tm .ico{font-size:15px;margin:0}
+#side #lo{display:none;position:absolute;left:0;top:calc(100% + 8px);background:var(--side);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 28px #0003}
+#side.acc #lo{display:flex}
+#main{height:100%;padding-top:64px}
+#tb{position:fixed;top:auto;right:12px;bottom:10px;z-index:3;height:auto;padding:0;border:0;background:none;font-size:0;pointer-events:none}
+#tb>:not(.r){display:none}#tb .r{font-size:12px}
+}
+@media (min-width:761px) and (max-width:980px){#side .ws>:not(.av),#side .nav .ico{display:none}#side #tm .ico{display:inline}#side .nav{padding:8px 10px}}
+</style>
+<style>
+/* Mobile: menu bawah melayang */
+@media (max-width:760px){
+#bnav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;padding:5px;gap:2px;border:1px solid var(--bd);border-radius:999px;background:var(--side);box-shadow:0 8px 28px #0004}
+#bnav a,#bnav button{min-height:48px;border-radius:999px}
+#bnav .on{background:var(--hv)}
+}
+</style>
 </head>
 <body>
 <nav id="side"></nav>
@@ -796,8 +823,6 @@ function dtOpen(root,id){var d=dtFind(root,id);if(!d||!d.animate||noMotion())ret
 function dtClose(root,id,cb){var d=dtFind(root,id);if(!d||!d.animate||noMotion()){cb();return}var h=d.offsetHeight;d.style.overflow="hidden";
   var a=d.animate([{height:h+"px",opacity:1},{height:"0px",opacity:0,paddingTop:"0px",paddingBottom:"0px",marginBottom:"0px"}],{duration:170,easing:"ease-in"});a.onfinish=a.oncancel=cb}
 var cleanup=null;
-function focusSearch(){var q=$("#q")||$("#qq");if(q){q.focus();q.select()}}
-document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key||"").toLowerCase()==="k"&&($("#q")||$("#qq"))&&!($("#login")&&!$("#login").hidden)){e.preventDefault();focusSearch()}});
 /* toggle tema: tersimpan per perangkat; tanpa pilihan, ikut setelan sistem */
 function gelap(){var t=document.documentElement.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches}
 function pasangTema(){
@@ -809,10 +834,10 @@ function pasangTema(){
 function route(){
   var id=location.hash.slice(1),m=MODULES.filter(function(x){return x.id===id})[0]||MODULES[0];
   if(cleanup){cleanup();cleanup=null}
-  var s='<div class="ws"><span class="av">W</span>Workspace<span class="cv">⌄</span></div><button class="nav" id="sq"><span class="ni">🔍</span>Cari<kbd>Ctrl K</kbd></button><div class="lbl">Menu</div>';
+  var s='<div class="ws"><span class="av">W</span>Workspace<span class="cv">⌄</span></div><div class="lbl">Menu</div>';
   MODULES.forEach(function(x){s+='<a class="nav'+(x===m?" on":"")+'" href="#'+x.id+'" >'+'<span class="ni">'+x.icon+'</span>'+esc(x.name)+"</a>"});
   s+='<div class="lbl">Segera</div><div class="nav soft"><span class="ni">＋</span>Menu berikutnya…</div>';s+='<div class="lbl">Tampilan</div><button class="nav" id="tm"></button>';if(USER)s+='<div class="lbl">Akun</div><button class="nav" id="lo"><span class="ni">🚪</span>Keluar<small class="lou">'+esc(USER)+'</small></button>';
-  $("#side").innerHTML=s;$("#tb").innerHTML='<span>Workspace</span> / <b><i class="ei">'+m.icon+" </i>"+esc(m.name)+'</b><span class="r">'+esc(CLAB)+'</span>';$("#sq").onclick=focusSearch;pasangTema();if($("#lo"))$("#lo").onclick=logout;
+  $("#side").innerHTML=s;$("#tb").innerHTML='<span>Workspace</span> / <b><i class="ei">'+m.icon+" </i>"+esc(m.name)+'</b><span class="r">'+esc(CLAB)+'</span>';pasangTema();if($("#lo"))$("#lo").onclick=logout;
   cleanup=m.mount($("#page"))||null;
 }
 window.addEventListener("hashchange",route);
@@ -966,7 +991,7 @@ function mountParcel(root){
   /* UI */
   root.innerHTML='<div class="body pc"><div class="top"><div class="ico">📦</div><h1>Parcel Care</h1><div class="callout mq"><span class="mi">💡</span><div class="mqw"><div class="mqt" id="sub"></div></div></div>'+
    '<div class="tiles" id="tiles"></div>'+
-   '<div class="bar"><label class="sw" id="sw" title="Cari AWB atau DP (Ctrl K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" placeholder="Cari AWB atau DP" aria-label="Cari"></label><label class="dpw" id="dpw" title="Filter DP"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><select id="dpf" aria-label="Filter DP"></select></label>'+
+   '<div class="bar"><label class="sw" id="sw" title="Cari AWB atau DP"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" placeholder="Cari AWB atau DP" aria-label="Cari"></label><label class="dpw" id="dpw" title="Filter DP"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><select id="dpf" aria-label="Filter DP"></select></label>'+
    '<div class="seg" id="view"><button data-v="act">Aktif</button><button data-v="done">Selesai</button><button data-v="graf">Tren</button></div>'+
    '<button class="btn" id="lay" title="Split: tampilan 1 / 2 kolom" aria-label="Split"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg></button><button class="btn" id="cg" data-cm="1" title="Salin" aria-label="Salin">'+ICP+'</button>'+
    '<button class="btn" id="selbtn" title="Pilih untuk dihapus" aria-label="Pilih untuk dihapus">'+TR+'</button><button class="btn pri" id="tog" title="Tambah" aria-label="Tambah">Tambah</button></div>'+
@@ -1612,6 +1637,10 @@ more.onclick=function(e){
 addEventListener("hashchange",function(){tutup();tanda()});
 tanda();setInterval(tanda,1000);
 })();
+</script>
+<script>
+/* Desktop: klik Workspace untuk membuka tombol Keluar */
+document.addEventListener("click",function(e){var s=document.getElementById("side");if(!s)return;if(e.target.closest("#side .ws"))s.classList.toggle("acc");else s.classList.remove("acc")});
 </script>
 </body>
 </html>
