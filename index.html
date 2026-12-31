@@ -689,6 +689,35 @@ body{display:block}
 #bnav .on{background:var(--hv)}
 }
 </style>
+<style>
+/* Dark mode: Hitam lembut + Glass (light mode tidak terpengaruh) */
+:root[data-theme="dark"]{--bg:#131315;--side:#1c1c1f;--bd:rgba(255,255,255,.11);--hv:rgba(255,255,255,.08)}
+:root[data-theme="dark"] body{background:radial-gradient(75vw 55vh at 10% 0%,#ffffff17,transparent),radial-gradient(65vw 60vh at 95% 65%,#ffffff0f,transparent),#131315}
+:root[data-theme="dark"] #main{background:transparent}
+:root[data-theme="dark"] #main .card{background:rgba(255,255,255,.055)!important;border:1px solid var(--bd)!important;box-shadow:none!important}
+:root[data-theme="dark"] #side{background:rgba(38,38,42,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+:root[data-theme="dark"] #bnav{background:rgba(38,38,42,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+:root[data-theme="dark"] #main .c-r .tm{text-shadow:0 0 10px #ff5c5caa}
+:root[data-theme="dark"] #main .c-a .tm{text-shadow:0 0 10px #ff9f4388}
+@media (max-width:760px){
+:root[data-theme="dark"] #tb{background:rgba(38,38,42,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+:root[data-theme="dark"] #main .body.pc:not(.ab) .grp .card{border:0!important;background:none!important}
+}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--bg:#131315;--side:#1c1c1f;--bd:rgba(255,255,255,.11);--hv:rgba(255,255,255,.08)}
+:root:not([data-theme="light"]) body{background:radial-gradient(75vw 55vh at 10% 0%,#ffffff17,transparent),radial-gradient(65vw 60vh at 95% 65%,#ffffff0f,transparent),#131315}
+:root:not([data-theme="light"]) #main{background:transparent}
+:root:not([data-theme="light"]) #main .card{background:rgba(255,255,255,.055)!important;border:1px solid var(--bd)!important;box-shadow:none!important}
+:root:not([data-theme="light"]) #side{background:rgba(38,38,42,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+:root:not([data-theme="light"]) #bnav{background:rgba(38,38,42,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+:root:not([data-theme="light"]) #main .c-r .tm{text-shadow:0 0 10px #ff5c5caa}
+:root:not([data-theme="light"]) #main .c-a .tm{text-shadow:0 0 10px #ff9f4388}
+@media (max-width:760px){
+:root:not([data-theme="light"]) #tb{background:rgba(38,38,42,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+:root:not([data-theme="light"]) #main .body.pc:not(.ab) .grp .card{border:0!important;background:none!important}
+}
+}
+</style>
 </head>
 <body>
 <nav id="side"></nav>
